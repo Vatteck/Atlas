@@ -1255,8 +1255,9 @@ class ArchManager(SoftwareManager, SettingsController):
         if not handler.watcher.request_confirmation(title=self.i18n['warning'].capitalize(),
                                                     body=self.i18n['arch.upgrade.remove_confirm'].format(removing),
                                                     confirmation_label=self.i18n['proceed'].capitalize(),
-                                                    deny_label=self.i18n['cancel'].capitalize()):
-            self.logger.info(f"Upgrade cancelled: the removal of {removing} was declined")
+                                                    deny_label=self.i18n['cancel'].capitalize(),
+                                                    require_explicit=True):
+            self.logger.info(f"Upgrade cancelled: the removal of {removing} was not confirmed")
             handler.watcher.print("Aborted")
             return False
 

@@ -135,6 +135,18 @@ class WatcherRequestConfirmationTest(unittest.TestCase):
         self.assertFalse(result)
         self.assertEqual({a}, comp.values)  # unchanged
 
+    def test_explicit_confirmation_forwards_policy_and_accepts_user_approval(self):
+        api = Mock()
+        api.prompt_confirmation.return_value = (True, None)
+        watcher = WebviewWatcher(Mock(), window=Mock(), api=api)
+
+        self.assertTrue(watcher.request_confirmation(title='t', body='b', require_explicit=True))
+        self.assertIs(api.prompt_confirmation.call_args.kwargs['require_explicit'], True)
+
+    def test_explicit_confirmation_requires_a_backend(self):
+        watcher = WebviewWatcher(Mock(), window=None, api=None)
+        self.assertFalse(watcher.request_confirmation(title='t', body='b', require_explicit=True))
+
     def test_request_confirmation_no_api_defaults_true(self):
         watcher = WebviewWatcher(Mock(), window=None, api=None)
         self.assertTrue(watcher.request_confirmation(title='t', body='b'))
