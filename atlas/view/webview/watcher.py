@@ -90,7 +90,7 @@ class WebviewWatcher(ProcessWatcher):
 
     def request_confirmation(self, title: str, body: Optional[str], components: Optional[list] = None,
                              confirmation_label: str = None, deny_label: str = None,
-                             deny_button: bool = True, **kwargs) -> bool:
+                             deny_button: bool = True, *, require_explicit: bool = False, **kwargs) -> bool:
         self.logger.info(f"Confirmation requested: {title} - {body}")
         # Delegate to AtlasApi's HTML modal; window.confirm is dead in WebKitGTK.
         # Input components (optdep checklist, missing-deps list, provider choices) are
@@ -105,13 +105,14 @@ class WebviewWatcher(ProcessWatcher):
                     deny_label=deny_label,
                     deny_button=deny_button,
                     components=self._serialize_components(components),
-                    review=kwargs.get('review'))
+                    review=kwargs.get('review'),
+                    require_explicit=require_explicit)
                 if confirmed and components:
                     self._apply_selections(components, selections)
                 return confirmed
             except Exception as e:
                 self.logger.error(f"Error requesting confirmation: {e}")
-        return True
+        return not require_explicit
 
     def request_reboot(self, msg: str) -> bool:
         self.logger.info(f"Reboot requested: {msg}")

@@ -22,7 +22,7 @@ class ProcessWatcher:
                              window_cancel: bool = False, confirmation_button: bool = True,
                              min_width: Optional[int] = None,
                              min_height: Optional[int] = None,
-                             max_width: Optional[int] = None) -> bool:
+                             max_width: Optional[int] = None, *, require_explicit: bool = False) -> bool:
         """
         request a user confirmation. In the current GUI implementation, it shows a popup to the user.
         :param title: popup title
@@ -36,6 +36,7 @@ class ProcessWatcher:
         :param min_width: minimum width for the confirmation dialog
         :param min_height: minimum height for the confirmation dialog
         :param max_width: maximum width for the confirmation dialog
+        :param require_explicit: deny if a user confirmation cannot be obtained
         :return: if the request was confirmed by the user
         """
         pass

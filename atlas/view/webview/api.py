@@ -298,17 +298,18 @@ class AtlasApi:
                             deny_label: Optional[str] = None,
                             deny_button: bool = True,
                             components: Optional[list] = None,
-                            review: Optional[dict] = None) -> Tuple[bool, Optional[list]]:
+                            review: Optional[dict] = None, *,
+                            require_explicit: bool = False) -> Tuple[bool, Optional[list]]:
         """Show a blocking confirmation modal; return ``(confirmed, selections)``.
 
         `components` is an already-serialized list of input components (checkbox lists,
         single-select combos/radios, forms) produced by
         `WebviewWatcher._serialize_components`. The modal renders them and returns the
         per-component selections, which the watcher applies back onto the original
-        component objects. If the modal can't be shown, default to confirmed=True so
-        non-critical confirmations don't block work."""
+        component objects. If the modal can't be shown, deny when require_explicit
+        is set; otherwise retain the fallback for existing callers."""
         if not self.window:
-            return True, None
+            return not require_explicit, None
 
         with self._dialog_lock:
             self._confirm_result = False
@@ -327,7 +328,7 @@ class AtlasApi:
                 self.window.evaluate_js(f"showConfirmModal({payload})")
             except Exception as e:
                 self.logger.error(f"Could not show confirmation modal: {e}")
-                return True, None
+                return not require_explicit, None
 
             attention_id = self._notify_attention(title or 'Confirmation required')
             try:

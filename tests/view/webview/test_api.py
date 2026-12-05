@@ -1322,6 +1322,16 @@ class AtlasApiDialogTest(unittest.TestCase):
         self.assertTrue(confirmed)
         self.assertIsNone(selections)
 
+    def test_explicit_confirmation_without_a_window_declines(self):
+        self.api.window = None
+        result = self.api.prompt_confirmation('T', 'body', require_explicit=True)
+        self.assertEqual((False, None), result)
+
+    def test_explicit_confirmation_declines_when_rendering_fails(self):
+        self.api.window.evaluate_js.side_effect = RuntimeError('dialog unavailable')
+        result = self.api.prompt_confirmation('T', 'body', require_explicit=True)
+        self.assertEqual((False, None), result)
+
     def test_confirmation_returns_component_selections(self):
         # the modal hands back per-component selections; prompt_confirmation surfaces them
         self._answer(lambda: self.api.submit_confirmation(True, [[0, 2]]))

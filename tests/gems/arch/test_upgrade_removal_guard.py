@@ -135,4 +135,5 @@ class UpgradeRemovalConfirmationTest(TestCase):
                                                               root_password=None)
 
         self.assertTrue(result)
+        self.assertIs(handler.watcher.request_confirmation.call_args.kwargs['require_explicit'], True)
         remove_several.assert_called_once()
