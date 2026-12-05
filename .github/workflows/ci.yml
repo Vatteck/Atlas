@@ -7,7 +7,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -19,6 +19,14 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
+
+      - name: Install Arch tools for tests
+        # Ubuntu splits pacman and vercmp between these two packages.
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends pacman-package-manager makepkg
+          command -v pacman
+          command -v vercmp
 
       - name: Install dependencies
         # Atlas is pure-Python; the pywebview GTK backend isn't needed for the test suite
